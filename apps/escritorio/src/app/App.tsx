@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 
 import MainLayout from '../components/MainLayout/MainLayout';
 import PageLoader from '../components/PageLoader/PageLoader';
+import CustomContextMenu from '../components/CustomContextMenu';
 import Inicio from '../pages/Inicio/Inicio';
 import InicioBombero from '../pages/Inicio/InicioBombero';
 import Login from '../pages/Login/Login';
@@ -27,6 +28,7 @@ import './App.css';
 const App: React.FC = () => {
   return (
     <div className="App">
+      <CustomContextMenu />
       <Toaster
         position="top-right"
         closeButton

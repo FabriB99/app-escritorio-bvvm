@@ -13,3 +13,47 @@ body {
   height: 100%;
   flex-direction: column;
 }
+
+/* ==========================================================================
+   Comportamiento nativo de escritorio (selección de texto)
+   ========================================================================== */
+.sidebar,
+.app-header,
+header,
+nav,
+label,
+[role="button"],
+.widget-header,
+.widget-title,
+.widget-counter-badge,
+.badge-prioridad,
+.widget-meta-tag,
+.modal-solido-header,
+img {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+input,
+textarea,
+[contenteditable="true"],
+[contenteditable=""],
+table td,
+table th,
+.selectable-text,
+.widget-list-item,
+.novedad-item-content,
+.elemento-item-content,
+.modal-info-box {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}

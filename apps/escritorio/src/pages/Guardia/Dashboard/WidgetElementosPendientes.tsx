@@ -21,6 +21,15 @@ const formatearFechaHora = (ts?: Timestamp): string => {
   return `${dia}/${mes} · ${horas}:${mins} hs`;
 };
 
+const calcularDiasTranscurridos = (ts?: Timestamp): number => {
+  if (!ts || typeof ts.toMillis !== 'function') return 0;
+  const diffMs = Date.now() - ts.toMillis();
+  if (diffMs <= 0) return 0;
+  return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+};
+
+const DIAS_ALERTA_ANTIGUEDAD = 15;
+
 const nombreElemento = (r: ElementoMedicoHospital) =>
   r.elemento === 'Otro' ? (r.elementoOtro ?? 'Otro') : r.elemento;
 
@@ -40,9 +49,6 @@ const WidgetElementosPendientes: React.FC = () => {
   const [elementoARecuperar, setElementoARecuperar] = useState<(ElementoMedicoHospital & { id: string }) | null>(null);
   const [obsRecuperacion, setObsRecuperacion] = useState('');
   const [guardandoRecupero, setGuardandoRecupero] = useState(false);
-
-  // Estado para expandir todos los elementos en el lugar
-  const [verTodos, setVerTodos] = useState(false);
 
   useEffect(() => {
     const q = query(
@@ -108,8 +114,6 @@ const WidgetElementosPendientes: React.FC = () => {
     }
   };
 
-  const elementosAMostrar = verTodos ? elementos : elementos.slice(0, 5);
-
   return (
     <>
       <div className="widget-card widget-card-elementos">
@@ -142,64 +146,71 @@ const WidgetElementosPendientes: React.FC = () => {
             {elementos.length === 0 ? (
               <p className="widget-empty-msg">No hay elementos pendientes. ¡Todo recuperado!</p>
             ) : (
-              <ul className="widget-list">
-                {elementosAMostrar.map(el => (
-                  <li key={el.id} className="widget-list-item elemento-pendiente-item">
-                    <div className="elemento-item-content">
-                      <strong className="elemento-item-title">
-                        {el.cantidad}x {nombreElemento(el)}
-                      </strong>
-                      {el.observaciones && (
-                        <span className="elemento-item-desc">
-                          {el.observaciones}
-                        </span>
-                      )}
-                      <div className="widget-meta-row">
-                        <span className="widget-meta-tag">
-                          <Building2 size={12} className="widget-meta-tag-icon" />
-                          {nombreHospital(el)}
-                        </span>
-                        <span className="widget-meta-tag">
-                          <Truck size={12} className="widget-meta-tag-icon" />
-                          {el.unidadNombre}
-                        </span>
-                        <span className="widget-meta-time">
-                          <Clock size={12} className="widget-meta-tag-icon" />
-                          {formatearFechaHora(el.fechaRegistro)}
-                        </span>
-                        <span className="widget-meta-author">
-                          · {el.registradoPorNombre}
-                        </span>
-                      </div>
-                    </div>
+              <ul className="widget-list widget-list-scrollable">
+                {elementos.map(el => {
+                  const diasPendiente = calcularDiasTranscurridos(el.fechaRegistro);
+                  const esAntiguo = diasPendiente > DIAS_ALERTA_ANTIGUEDAD;
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setElementoARecuperar(el);
-                        setObsRecuperacion('');
-                      }}
-                      title="Marcar como recuperado"
-                      className="btn-action-round"
+                  return (
+                    <li
+                      key={el.id}
+                      className={`widget-list-item elemento-pendiente-item ${esAntiguo ? 'elemento-pendiente-item--vencido' : ''}`}
                     >
-                      <CheckCircle size={22} />
-                    </button>
-                  </li>
-                ))}
+                      <div className="elemento-item-content">
+                        <strong className="elemento-item-title">
+                          {el.cantidad}x {nombreElemento(el)}
+                        </strong>
+                        {el.observaciones && (
+                          <span className="elemento-item-desc">
+                            {el.observaciones}
+                          </span>
+                        )}
+                        <div className="widget-meta-row">
+                          <span className="widget-meta-tag">
+                            <Building2 size={12} className="widget-meta-tag-icon" />
+                            {nombreHospital(el)}
+                          </span>
+                          <span className="widget-meta-tag">
+                            <Truck size={12} className="widget-meta-tag-icon" />
+                            {el.unidadNombre}
+                          </span>
+                          {esAntiguo && (
+                            <span
+                              className="widget-meta-tag widget-meta-tag--antiguedad"
+                              title={`Pendiente sin devolución desde hace ${diasPendiente} días`}
+                            >
+                              Hace {diasPendiente} días
+                            </span>
+                          )}
+                          <span className="widget-meta-time">
+                            <Clock size={12} className="widget-meta-tag-icon" />
+                            {formatearFechaHora(el.fechaRegistro)}
+                          </span>
+                          <span className="widget-meta-author">
+                            · {el.registradoPorNombre}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setElementoARecuperar(el);
+                          setObsRecuperacion('');
+                        }}
+                        title="Marcar como recuperado"
+                        className="btn-action-round"
+                      >
+                        <CheckCircle size={22} />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
 
             {/* Pie del Widget siempre visible con enlace al listado completo */}
-            <div className={`widget-card-footer ${elementos.length > 5 ? 'widget-card-footer--split' : ''}`}>
-              {elementos.length > 5 && (
-                <button
-                  type="button"
-                  onClick={() => setVerTodos(!verTodos)}
-                  className="widget-link-btn widget-link-btn--subtle"
-                >
-                  {verTodos ? 'Mostrar menos' : `Expandir lista (${elementos.length - 5} más)`}
-                </button>
-              )}
+            <div className="widget-card-footer">
               <button
                 type="button"
                 onClick={() => navigate('/elementos-medicos')}

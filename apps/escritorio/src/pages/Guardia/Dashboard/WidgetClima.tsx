@@ -1,10 +1,12 @@
 // src/pages/Guardia/Dashboard/WidgetClima.tsx
 import React, { useState, useEffect } from 'react';
-import { db } from '../../../app/firebase-config';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { 
-  Cloud, Droplets, Sun, CloudRain, 
-  CloudLightning, CloudFog, AlertTriangle, Gauge, TrendingUp, TrendingDown, Navigation
+import { db, functions } from '../../../app/firebase-config';
+import { doc, onSnapshot, Timestamp } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
+import { toast } from 'sonner';
+import {
+  Cloud, Droplets, Sun, CloudRain,
+  CloudLightning, CloudFog, AlertTriangle, Gauge, TrendingUp, TrendingDown, Navigation, RefreshCw
 } from 'lucide-react';
 import PageLoader from '../../../components/PageLoader/PageLoader';
 
@@ -21,7 +23,23 @@ interface DatosClima {
   presion: number;
   tendenciaPresion: number;
   iconoNum: number;
+  actualizadoEn?: Timestamp;
 }
+
+interface RespuestaRefrescarClima {
+  actualizado: boolean;
+  enCooldown?: boolean;
+  segundosRestantes?: number;
+  mensaje?: string;
+}
+
+const formatearHoraActualizacion = (ts?: Timestamp): string => {
+  if (!ts || typeof ts.toDate !== 'function') return '';
+  const d = ts.toDate();
+  const horas = String(d.getHours()).padStart(2, '0');
+  const mins = String(d.getMinutes()).padStart(2, '0');
+  return `${horas}:${mins}`;
+};
 
 const getDireccionVientoCardinales = (grados: number): string => {
   const sectores = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
@@ -43,6 +61,16 @@ const getEstadoClima = (iconoNum: number) => {
   return { texto: 'Despejado', icono: <Sun size={50} color="#eab308" strokeWidth={2} /> };
 };
 
+const getColoresViento = (kmh: number) => {
+  if (kmh >= 50) {
+    return { icon: '#dc2626', label: '#dc2626', value: '#b91c1c' };
+  }
+  if (kmh >= 30) {
+    return { icon: '#d97706', label: '#d97706', value: '#b45309' };
+  }
+  return { icon: '#64748b', label: '#64748b', value: '#475569' };
+};
+
 const IndicadorTendencia = ({ valor }: { valor: number }) => {
   if (!valor || valor === 0) return null;
   return valor > 0 
@@ -53,6 +81,7 @@ const IndicadorTendencia = ({ valor }: { valor: number }) => {
 const WidgetClima: React.FC = () => {
   const [clima, setClima] = useState<DatosClima | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
 
   useEffect(() => {
     const unsub = onSnapshot(doc(db, 'config_guardia', 'clima_estacion'), (snapshot) => {
@@ -63,6 +92,30 @@ const WidgetClima: React.FC = () => {
     });
     return () => { if (unsub) unsub(); };
   }, []);
+
+  const handleRefrescarClima = async () => {
+    if (refrescando) return;
+    setRefrescando(true);
+    try {
+      const refrescarClimaManual = httpsCallable<void, RespuestaRefrescarClima>(
+        functions,
+        'refrescarClimaManual'
+      );
+      const result = await refrescarClimaManual();
+      const data = result.data;
+
+      if (data?.enCooldown) {
+        toast.info(data.mensaje || 'El clima ya fue actualizado hace menos de 1 minuto.');
+      } else if (data?.actualizado) {
+        toast.success('Datos meteorológicos actualizados');
+      }
+    } catch (error) {
+      console.error('Error al refrescar el clima manualmente:', error);
+      toast.error('No se pudo actualizar el clima en este momento');
+    } finally {
+      setRefrescando(false);
+    }
+  };
 
   if (cargando) {
     return (
@@ -81,6 +134,9 @@ const WidgetClima: React.FC = () => {
   }
 
   const estado = getEstadoClima(clima.iconoNum);
+  const horaActualizacion = formatearHoraActualizacion(clima.actualizadoEn);
+  const colorViento = getColoresViento(clima.viento);
+  const colorRafagas = getColoresViento(clima.rafagas);
 
   return (
     <div className="widget-card widget-clima-compacto">
@@ -92,9 +148,29 @@ const WidgetClima: React.FC = () => {
             Meteorología
           </h3>
         </div>
-        <span className="widget-counter-badge widget-counter-badge--location">
-          Villa María
-        </span>
+        <div className="clima-header-meta">
+          <span className="widget-counter-badge widget-counter-badge--location">
+            Villa María
+          </span>
+          {horaActualizacion && (
+            <span
+              className="clima-updated-time"
+              title={`Última actualización: ${horaActualizacion} hs`}
+            >
+              {horaActualizacion}
+            </span>
+          )}
+          <button
+            type="button"
+            className="btn-clima-refresh"
+            onClick={handleRefrescarClima}
+            disabled={refrescando}
+            title="Actualizar datos meteorológicos"
+            aria-label="Actualizar datos meteorológicos"
+          >
+            <RefreshCw size={14} className={refrescando ? 'clima-refresh-spin' : ''} />
+          </button>
+        </div>
       </div>
 
       <div className="clima-card-body">
@@ -126,10 +202,12 @@ const WidgetClima: React.FC = () => {
             </div>
             <div className="clima-textos-viento">
               <span className="viento-card-rumbo">
-                <Navigation size={15} style={{ transform: `rotate(${clima.direccion}deg)`, color: '#10b981' }} />
+                <Navigation size={15} style={{ transform: `rotate(${clima.direccion}deg)`, color: colorViento.icon }} />
                 {getDireccionVientoCardinales(clima.direccion)}
               </span>
-              <span className="viento-card-kmh">{clima.viento.toFixed(1)} <small>km/h</small></span>
+              <span className="viento-card-kmh" style={{ color: colorViento.value }}>
+                {clima.viento.toFixed(1)} <small>km/h</small>
+              </span>
             </div>
           </div>
         </div>
@@ -163,10 +241,10 @@ const WidgetClima: React.FC = () => {
           </div>
 
           <div className="clima-item-grid">
-            <AlertTriangle size={24} color="#d97706" />
+            <AlertTriangle size={24} color={colorRafagas.icon} />
             <div className="clima-item-textos">
-              <span style={{ color: '#d97706' }}>Ráfagas</span>
-              <strong style={{ color: '#b45309' }}>{clima.rafagas.toFixed(1)} <small>km/h</small></strong>
+              <span style={{ color: colorRafagas.label }}>Ráfagas</span>
+              <strong style={{ color: colorRafagas.value }}>{clima.rafagas.toFixed(1)} <small>km/h</small></strong>
             </div>
           </div>
         </div>

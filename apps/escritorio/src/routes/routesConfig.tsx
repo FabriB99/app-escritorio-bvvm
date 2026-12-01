@@ -5,7 +5,6 @@ import { ReactNode } from 'react';
 import DashboardGuardia from '../pages/Guardia/Dashboard/DashboardGuardia';
 import ListadoNovedadesGuardia from '../pages/Guardia/Dashboard/ListadoNovedadesGuardia';
 import ListadoElementosMedicos from '../pages/Guardia/ElementosMedicosHospital/ListadoElementosMedicos';
-import LibroGuardia from '../pages/Guardia/LibroGuardia/LibroGuardia';
 import Choferes from '../pages/Choferes/VistaChoferes';
 import AreasProtegidasLista from '../pages/AreasProtegidas/AreasProtegidasLista';
 import AgregarEditarArea from '../pages/AreasProtegidas/AgregarEditarArea';
@@ -45,8 +44,6 @@ export interface RutaProtegidaConfig {
 export const rutasProtegidas: RutaProtegidaConfig[] = [
   { path: '/dashboard-guardia', element: <DashboardGuardia />, roles: ['admin', 'jefatura', 'guardia', 'graduados'] },
   { path: '/guardia', element: <DashboardGuardia />, roles: ['admin', 'jefatura', 'guardia', 'graduados'] },
-  { path: '/guardia/libro-guardia', element: <LibroGuardia />, roles: ['admin', 'jefatura', 'guardia', 'graduados'] },
-  { path: '/libro-guardia', element: <LibroGuardia />, roles: ['admin', 'jefatura', 'guardia', 'graduados'] },
   { path: '/guardia/novedades-historial', element: <ListadoNovedadesGuardia />, roles: ['admin', 'jefatura', 'guardia', 'graduados'] },
   { path: '/novedades-historial', element: <ListadoNovedadesGuardia />, roles: ['admin', 'jefatura', 'guardia', 'graduados'] },
   { path: '/elementos-medicos', element: <ListadoElementosMedicos />, roles: ['admin', 'jefatura', 'guardia', 'graduados'] },

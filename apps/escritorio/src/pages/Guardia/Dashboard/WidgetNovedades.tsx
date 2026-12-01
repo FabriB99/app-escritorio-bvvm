@@ -5,7 +5,7 @@ import { collection, query, where, onSnapshot, addDoc, updateDoc, doc, Timestamp
 import { useUser } from '../../../context/UserContext';
 import { registrarAuditoria, buildOperador } from '../../../utils/auditoria';
 import { toast } from 'sonner';
-import { CheckCircle, ClipboardList, Plus, Save, Clock } from 'lucide-react';
+import { CheckCircle, ClipboardCheck, ClipboardList, Plus, Save, Clock } from 'lucide-react';
 import type { NovedadGuardia } from './types';
 import Modal from '../../../components/Modal';
 import PageLoader from '../../../components/PageLoader/PageLoader';
@@ -178,7 +178,7 @@ const WidgetNovedades: React.FC = () => {
         <div className="widget-header">
           <div className="widget-header-title-wrap">
             <h3 className="widget-title">
-              <ClipboardList size={20} color="#475569" />
+              <ClipboardList size={20} color="#334155" />
               Novedades de Guardia
             </h3>
             <span className="widget-counter-badge" title={`${novedades.length} activas`}>
@@ -223,11 +223,17 @@ const WidgetNovedades: React.FC = () => {
         {cargando ? (
           <PageLoader texto="Cargando novedades..." />
         ) : novedades.length === 0 ? (
-          <p className="widget-empty-msg">Sin novedades pendientes por ahora.</p>
+          <div className="widget-empty-state">
+            <ClipboardCheck size={32} strokeWidth={1.6} className="widget-empty-icon" />
+            <p className="widget-empty-msg">Sin novedades pendientes por ahora.</p>
+          </div>
         ) : novedadesFiltradas.length === 0 ? (
-          <p className="widget-empty-msg">
-            No hay novedades pendientes en "{CATEGORIAS_FILTRO.find(c => c.id === categoriaFiltro)?.label}".
-          </p>
+          <div className="widget-empty-state">
+            <ClipboardCheck size={28} strokeWidth={1.6} className="widget-empty-icon" />
+            <p className="widget-empty-msg">
+              No hay novedades pendientes en "{CATEGORIAS_FILTRO.find(c => c.id === categoriaFiltro)?.label}".
+            </p>
+          </div>
         ) : (
           <ul className="widget-list widget-list-scrollable">
             {novedadesFiltradas.map(nov => (
