@@ -1,6 +1,6 @@
 {
   "name": "app-bomberos-monorepo",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "scripts": {
     "release": "node scripts/release.mjs"
   },
