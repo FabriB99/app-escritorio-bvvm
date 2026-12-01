@@ -1,11 +1,11 @@
 {
-  "version": "0.5.1",
-  "notes": "chore: release v0.5.1 - Migración de instalador a NSIS (.exe) en modo usuario",
-  "pub_date": "2026-11-19T18:17:41.473Z",
+  "version": "0.5.2",
+  "notes": "chore: release v0.5.2 - Mejoras visuales, borrador de turno y menu contextual en Panel de Guardia",
+  "pub_date": "2026-12-01T16:10:46.317Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaWNZWmp5dE9jSDBteUxQWXJQZVpBNFhCcmgvTjBKNlR3TVhnL1UxK3lndVEvUTlPRzNrYWJSbjVjcVJETGdxcVAxZGp5RGpFTUNGcmQvS1FaRTJob011eXhpSFZGa2dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1MTEyMjUxCWZpbGU6Q29udHJvbCBCVlZNXzAuNS4xX3g2NC1zZXR1cC5leGUKS2Y4bGtaanJ6Y3A2RkhHVGpiVHczT1B0WEt3YzNaeE9ZYUdkTVQwSndmN2xpcGZyczA1a1JuTnIxYXZ0V0pKcElXcVl0dHJzcTg3UTN2d1NIZFRURHc9PQo=",
-      "url": "https://github.com/FabriB99/app-escritorio-bvvm/releases/download/v0.5.1/Control.BVVM_0.5.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaWNZWmp5dE9jSDAvOVhtdmxycTFpSU1KcUdNUGNRcm9tbWExQWFaa2JNYWVJNk1idlg4NDlUT3ovTUdUQTBMS0owK3FlS1NLbWNvRUhJR3dwdXpjd1BNU1pUREtnSEFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTQxNDM3CWZpbGU6Q29udHJvbCBCVlZNXzAuNS4yX3g2NC1zZXR1cC5leGUKRmFTMmFNU2hZVXlQVkFReXNRd3pNVG8xZkxKdXVYblRRUmdnbWpwZXc4Y3VCL0VSUjJuQStnem9ERzgyNi9kLzlHbnJtRk80dnpQbXpUYXFTcWVKRHc9PQo=",
+      "url": "https://github.com/FabriB99/app-escritorio-bvvm/releases/download/v0.5.2/Control.BVVM_0.5.2_x64-setup.exe"
     }
   }
 }
